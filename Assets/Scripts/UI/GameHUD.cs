@@ -28,6 +28,7 @@ namespace GardenRun.UI
 
         private GameSessionManager _session;
         private SugarCarrier _carrier;
+        private QueenInteraction _queenInteraction;
         private PlayerInteractionController _interaction;
         private GameObject _retryButton;
         private bool _showingFinalVictory;
@@ -36,6 +37,7 @@ namespace GardenRun.UI
         private void Start()
         {
             _session = GameSessionManager.Instance;
+            _queenInteraction = FindAnyObjectByType<QueenInteraction>();
             AntPlayerController player = FindAnyObjectByType<AntPlayerController>();
             if (player != null)
             {
@@ -114,9 +116,11 @@ namespace GardenRun.UI
             }
 
             if (sugarText != null)
-                sugarText.text = _carrier != null && _carrier.IsCarryingSugar
-                    ? "Azúcar: transportando"
-                    : "Azúcar: no recogida";
+                sugarText.text = _queenInteraction != null && _queenInteraction.HasDelivered
+                    ? "Azúcar: entregada"
+                    : _carrier != null && _carrier.IsCarryingSugar
+                        ? "Azúcar: transportando"
+                        : "Azúcar: no recogida";
 
             if (interactionText != null)
                 interactionText.text = _interaction != null && !string.IsNullOrEmpty(_interaction.CurrentPrompt)
