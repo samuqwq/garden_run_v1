@@ -42,6 +42,7 @@ namespace GardenRun.Systems
             }
 
             Instance = this;
+            GardenRunSettings.Apply();
             if (player == null)
                 player = FindAnyObjectByType<AntPlayerController>();
 
@@ -106,6 +107,7 @@ namespace GardenRun.Systems
 
             IsLevelCompleted = true;
             NextLevelSceneName = nextLevelSceneName;
+            GardenRunProgression.RecordCompletion(CurrentLevelName);
             if (player != null)
             {
                 player.enabled = false;

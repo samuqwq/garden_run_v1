@@ -8,8 +8,7 @@ namespace GardenRun.Systems
     public sealed class FinalVictoryController : MonoBehaviour
     {
         [SerializeField] private GameHUD hud;
-        [SerializeField] private string finalMessage =
-            "¡MISIÓN COMPLETADA!\n\nHas conseguido recuperar el cubo de azúcar y llevarlo de regreso al hormiguero.\n\nGracias a tu esfuerzo, la colonia podrá disfrutar de su recompensa.\n\nFIN DE LA AVENTURA";
+        [SerializeField] private string finalMessage = "¡Azúcar entregada a la reina!";
 
         private bool _started;
 

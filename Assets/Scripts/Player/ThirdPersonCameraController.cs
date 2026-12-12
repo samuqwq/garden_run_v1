@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GardenRun.Systems;
 
 namespace GardenRun.Player
 {
@@ -32,6 +33,10 @@ namespace GardenRun.Player
         private float _yaw;
         private float _pitch;
         private bool _ignoreNextLookDelta;
+        private bool _firstPerson;
+        private Transform _headAnchor;
+        private Renderer[] _headRenderers;
+        private bool[] _headRendererDefaults;
 
         public void Configure(Transform followTarget, AntInputReader inputReader)
         {
@@ -49,7 +54,19 @@ namespace GardenRun.Player
             }
 
             _yaw = target.eulerAngles.y;
-            _pitch = Mathf.Clamp(transform.eulerAngles.x, minimumPitch, maximumPitch);
+            _firstPerson = GardenRunSettings.FirstPerson;
+            _pitch = _firstPerson ? 0f : Mathf.Clamp(transform.eulerAngles.x, minimumPitch, maximumPitch);
+            _headAnchor = FindNamedChild(target, "Head");
+            if (_headAnchor != null)
+            {
+                _headRenderers = _headAnchor.GetComponentsInChildren<Renderer>(true);
+                _headRendererDefaults = new bool[_headRenderers.Length];
+                for (int i = 0; i < _headRenderers.Length; i++)
+                {
+                    _headRendererDefaults[i] = _headRenderers[i].enabled;
+                    if (_firstPerson) _headRenderers[i].enabled = false;
+                }
+            }
             LockCursor();
         }
 
@@ -79,6 +96,15 @@ namespace GardenRun.Player
                     _yaw += look.x * mouseSensitivity;
                     _pitch = Mathf.Clamp(_pitch - look.y * mouseSensitivity, minimumPitch, maximumPitch);
                 }
+            }
+
+            if (_firstPerson)
+            {
+                Transform anchor = _headAnchor != null ? _headAnchor : target;
+                Vector3 fallbackOffset = _headAnchor != null ? Vector3.zero : Vector3.up * 1.15f;
+                transform.position = anchor.position + fallbackOffset + target.forward * .06f;
+                transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+                return;
             }
 
             Vector3 forward = Quaternion.Euler(_pitch, _yaw, 0f) * Vector3.forward;
@@ -224,6 +250,26 @@ namespace GardenRun.Player
         private void OnDisable()
         {
             UnlockCursor();
+            RestoreHeadRenderers();
+        }
+
+        private static Transform FindNamedChild(Transform root, string childName)
+        {
+            if (root == null) return null;
+            if (root.name == childName) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform found = FindNamedChild(root.GetChild(i), childName);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void RestoreHeadRenderers()
+        {
+            if (_headRenderers == null || _headRendererDefaults == null) return;
+            for (int i = 0; i < _headRenderers.Length; i++)
+                if (_headRenderers[i] != null) _headRenderers[i].enabled = _headRendererDefaults[i];
         }
 
         private void LockCursor()
