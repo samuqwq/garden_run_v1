@@ -70,7 +70,7 @@ namespace GardenRun.UI
 
         private void BuildMainScreen(Transform root)
         {
-            CreatePanel(root, "TitleWash", new Vector2(.52f, 1f), new Vector2(.26f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Color32(20, 34, 27, 175));
+            CreateGradientWash(root, "TitleWash");
             CreateText(root, "Ant Trail", "GARDEN RUN 3D", 60, _titleFont, Cream, TextAnchor.MiddleLeft,
                 new Vector2(.08f, .67f), new Vector2(.52f, .8f), new Vector2(0, 0));
             CreateText(root, "Subtitle", "Una aventura a escala de hormiga", 25, _bodyFont, new Color32(213, 205, 174, 255), TextAnchor.MiddleLeft,
@@ -80,6 +80,39 @@ namespace GardenRun.UI
             CreateButton(root, "ExitButton", "SALIR DEL JUEGO", new Vector2(.28f, .30f), new Vector2(.26f, .06f), false, ExitGame);
             _footerText = CreateText(root, "Footer", "Explora · cruza · vuelve con la recompensa", 15, _bodyFont, Muted, TextAnchor.MiddleLeft,
                 new Vector2(.085f, .09f), new Vector2(.52f, .15f), new Vector2(0, 0));
+        }
+
+        private static void CreateGradientWash(Transform root, string name)
+        {
+            const int width = 256;
+            var texture = new Texture2D(width, 2, TextureFormat.RGBA32, false, true)
+            {
+                name = name + "_Gradient",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            var pixels = new Color[width * 2];
+            Color shade = new Color32(20, 34, 27, 255);
+            for (int x = 0; x < width; x++)
+            {
+                float t = Mathf.Clamp01(x / (float)(width - 1) / .72f);
+                float fade = t * t * (3f - 2f * t);
+                float alpha = .68f * (1f - fade);
+                Color pixel = new Color(shade.r, shade.g, shade.b, alpha);
+                pixels[x] = pixels[x + width] = pixel;
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+
+            GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(root, false);
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            Stretch(rect);
+            Image image = panel.GetComponent<Image>();
+            image.sprite = Sprite.Create(texture, new Rect(0, 0, width, 2), new Vector2(.5f, .5f), 100f);
+            image.color = Color.white;
+            image.raycastTarget = false;
         }
 
         private void BuildLevelsScreen(Transform root)

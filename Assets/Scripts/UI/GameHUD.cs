@@ -541,6 +541,15 @@ namespace GardenRun.UI
         {
             _showingFinalVictory = true;
             _finalVictoryMessage = "¡Azúcar entregada a la reina!";
+            if (levelCompletePanel != null)
+            {
+                RectTransform resultRect = levelCompletePanel.GetComponent<RectTransform>();
+                resultRect.anchorMin = resultRect.anchorMax = resultRect.pivot = new Vector2(.19f, .50f);
+                resultRect.sizeDelta = new Vector2(500f, 390f);
+                resultRect.anchoredPosition = Vector2.zero;
+                if (_menuResultButton != null)
+                    PlaceButton(_menuResultButton, new Vector2(.50f, .16f), new Vector2(250f, 62f));
+            }
             Text title = levelCompletePanel != null ? levelCompletePanel.transform.Find("Title")?.GetComponent<Text>() : null;
             if (title != null) title.text = "LA REINA RECIBE LA COSECHA";
             if (levelCompletePanel != null) levelCompletePanel.SetActive(true);
