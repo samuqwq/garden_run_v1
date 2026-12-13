@@ -120,7 +120,8 @@ namespace GardenRun.Radar
             if (_player == null || radarArea == null)
                 return;
 
-            float maxRadius = Mathf.Min(radarArea.rect.width, radarArea.rect.height) * 0.42f;
+            // Reserve the bottom two lines for the legend, including the marker radius.
+            float maxRadius = Mathf.Max(1f, Mathf.Min(radarArea.rect.width, radarArea.rect.height) * .5f - 56f);
             for (int i = 0; i < _emitters.Count; i++)
             {
                 PheromoneEmitter emitter = _emitters[i];

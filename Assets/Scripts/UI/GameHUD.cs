@@ -151,16 +151,16 @@ namespace GardenRun.UI
                 rect.anchorMin = rect.anchorMax = new Vector2(0, 0);
                 rect.pivot = new Vector2(0, .5f);
                 rect.sizeDelta = new Vector2(37, 34);
-                rect.anchoredPosition = new Vector2(27 + i * 52, 15);
+                rect.anchoredPosition = new Vector2(27 + i * 52, 28);
                 AntLifeIconGraphic iconGraphic = icon.GetComponent<AntLifeIconGraphic>();
                 iconGraphic.color = Amber;
                 _lifeIcons.Add(iconGraphic);
             }
             livesText = CreateText(lifePanel.transform, "LivesValue", "3 / 3", 17, _bodyFont, Cream, TextAnchor.MiddleRight,
-                new Vector2(-22, 0), new Vector2(96, 28), new Vector2(1, 1));
+                new Vector2(-22, -36), new Vector2(96, 28), new Vector2(1, 1));
 
             Vector2 missionPosition = SceneManager.GetActiveScene().name == "Level_02"
-                ? new Vector2(-32, -252)
+                ? new Vector2(-32, -278)
                 : new Vector2(-32, -30);
             GameObject missionPanel = CreatePanel(root.transform, "MissionPanel", new Vector2(445, 128), missionPosition, new Vector2(1, 1), Moss);
             levelText = CreateText(missionPanel.transform, "LevelTitle", "PRADERA", 20, _titleFont, Cream, TextAnchor.MiddleLeft,
@@ -170,13 +170,13 @@ namespace GardenRun.UI
             _missionValue = CreateText(missionPanel.transform, "MissionValue", "", 16, _bodyFont, Cream, TextAnchor.MiddleLeft,
                 new Vector2(24, -74), new Vector2(405, 40), new Vector2(0, 1));
 
-            GameObject sugarPanel = CreatePanel(root.transform, "SugarPanel", new Vector2(320, 54), new Vector2(-32, -171), new Vector2(1, 1), new Color32(87, 66, 43, 237));
+            GameObject sugarPanel = CreatePanel(root.transform, "SugarPanel", new Vector2(320, 54), missionPosition + new Vector2(0, -141), new Vector2(1, 1), new Color32(87, 66, 43, 237));
             _sugarValue = CreateText(sugarPanel.transform, "SugarStatus", "", 16, _bodyFont, Amber, TextAnchor.MiddleLeft,
-                new Vector2(18, -4), new Vector2(300, 46), new Vector2(0, 1));
+                new Vector2(18, -4), new Vector2(284, 46), new Vector2(0, 1));
 
-            StyleExistingNotice(checkpointText, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -34), new Vector2(660, 52), 17, Amber);
+            StyleExistingNotice(checkpointText, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -34), new Vector2(520, 66), 17, Amber);
             StyleExistingNotice(interactionText, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 124), new Vector2(840, 62), 20, Cream);
-            StyleExistingNotice(tutorialText, new Vector2(0, 0), new Vector2(0, 0), new Vector2(32, 38), new Vector2(540, 52), 16, Cream);
+            StyleExistingNotice(tutorialText, new Vector2(0, 0), new Vector2(0, 0), new Vector2(32, 38), new Vector2(560, 78), 16, Cream);
             // This notice is bottom-left anchored; a centered pivot pushed half of its width off-screen.
             if (tutorialText != null) tutorialText.rectTransform.pivot = Vector2.zero;
         }
@@ -288,7 +288,7 @@ namespace GardenRun.UI
                 {
                     _retryButtonObject = retryButton.gameObject;
                     SetButtonLabel(retryButton, "REINTENTAR", true);
-                    PlaceButton(retryButton, new Vector2(.37f, .19f), new Vector2(250, 62));
+                    PlaceButton(retryButton, new Vector2(.30f, .19f), new Vector2(250, 62));
                 }
                 _menuDefeatButton = CreatePanelButton(defeatPanel.transform, "ReturnToMenu", "VOLVER AL MENÚ", new Vector2(.69f, .19f), false);
             }
@@ -302,7 +302,7 @@ namespace GardenRun.UI
                 if (continueButton != null)
                 {
                     SetButtonLabel(continueButton, "CONTINUAR", true);
-                    PlaceButton(continueButton, new Vector2(.33f, .16f), new Vector2(290, 64));
+                    PlaceButton(continueButton, new Vector2(.30f, .16f), new Vector2(322, 64));
                 }
                 _menuResultButton = CreatePanelButton(levelCompletePanel.transform, "ReturnToMenu", "VOLVER AL MENÚ", new Vector2(.69f, .16f), false);
             }
@@ -346,6 +346,9 @@ namespace GardenRun.UI
             text.alignment = TextAnchor.MiddleCenter;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Min(14, text.fontSize);
             text.raycastTarget = false;
         }
 
@@ -380,6 +383,9 @@ namespace GardenRun.UI
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Min(14, text.fontSize);
             text.raycastTarget = false;
             Shadow shadow = go.GetComponent<Shadow>();
             shadow.effectColor = new Color(0, 0, 0, .48f);
@@ -410,6 +416,11 @@ namespace GardenRun.UI
             text.fontSize = size;
             text.color = color;
             text.alignment = TextAnchor.MiddleCenter;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = size;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             RectTransform rect = text.rectTransform;
             rect.anchorMin = new Vector2(.1f, .42f);
             rect.anchorMax = new Vector2(.9f, .70f);
@@ -467,7 +478,15 @@ namespace GardenRun.UI
             {
                 text.text = label;
                 text.font = _bodyFont;
-                text.fontSize = label.Length > 20 ? 12 : 15;
+                Stretch(text.rectTransform);
+                text.rectTransform.offsetMin = new Vector2(12, 6);
+                text.rectTransform.offsetMax = new Vector2(-12, -6);
+                text.fontSize = 17;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 14;
+                text.resizeTextMaxSize = 17;
+                text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                text.verticalOverflow = VerticalWrapMode.Truncate;
                 text.color = primary ? new Color32(42, 53, 38, 255) : Cream;
                 text.fontStyle = FontStyle.Bold;
             }
@@ -544,7 +563,7 @@ namespace GardenRun.UI
             if (levelCompletePanel != null)
             {
                 RectTransform resultRect = levelCompletePanel.GetComponent<RectTransform>();
-                resultRect.anchorMin = resultRect.anchorMax = resultRect.pivot = new Vector2(.19f, .50f);
+                resultRect.anchorMin = resultRect.anchorMax = resultRect.pivot = new Vector2(.085f, .50f);
                 resultRect.sizeDelta = new Vector2(500f, 390f);
                 resultRect.anchoredPosition = Vector2.zero;
                 if (_menuResultButton != null)

@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
+using UnityEngine.Rendering;
 using GardenRun.Systems;
 
 namespace GardenRun.Player
@@ -34,9 +36,9 @@ namespace GardenRun.Player
         private float _pitch;
         private bool _ignoreNextLookDelta;
         private bool _firstPerson;
-        private Transform _headAnchor;
-        private Renderer[] _headRenderers;
-        private bool[] _headRendererDefaults;
+        private readonly Dictionary<Renderer, ShadowCastingMode> _hidden = new();
+        private Transform _cargo;
+        private Transform _lastPickup;
 
         public void Configure(Transform followTarget, AntInputReader inputReader)
         {
@@ -56,17 +58,8 @@ namespace GardenRun.Player
             _yaw = target.eulerAngles.y;
             _firstPerson = GardenRunSettings.FirstPerson;
             _pitch = _firstPerson ? 0f : Mathf.Clamp(transform.eulerAngles.x, minimumPitch, maximumPitch);
-            _headAnchor = FindNamedChild(target, "Head");
-            if (_headAnchor != null)
-            {
-                _headRenderers = _headAnchor.GetComponentsInChildren<Renderer>(true);
-                _headRendererDefaults = new bool[_headRenderers.Length];
-                for (int i = 0; i < _headRenderers.Length; i++)
-                {
-                    _headRendererDefaults[i] = _headRenderers[i].enabled;
-                    if (_firstPerson) _headRenderers[i].enabled = false;
-                }
-            }
+            _cargo = target.Find("CarryAnchor");
+            UpdateVisibility();
             LockCursor();
         }
 
@@ -75,6 +68,7 @@ namespace GardenRun.Player
             if (target == null)
                 return;
 
+            UpdateVisibility();
             if (GardenRun.Systems.GameSessionManager.Instance != null &&
                 (GardenRun.Systems.GameSessionManager.Instance.IsGameOver ||
                  GardenRun.Systems.GameSessionManager.Instance.IsLevelCompleted))
@@ -100,9 +94,8 @@ namespace GardenRun.Player
 
             if (_firstPerson)
             {
-                Transform anchor = _headAnchor != null ? _headAnchor : target;
-                Vector3 fallbackOffset = _headAnchor != null ? Vector3.zero : Vector3.up * 1.15f;
-                transform.position = anchor.position + fallbackOffset + target.forward * .06f;
+                // Stay inside the controller radius even when orbit and heading disagree.
+                transform.position = target.position + Vector3.up * 1.24f;
                 transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
                 return;
             }
@@ -155,14 +148,14 @@ namespace GardenRun.Player
         private void ResolveOrbitDirection(Vector3 pivot, ref Vector3 direction, out float allowedDistance)
         {
             allowedDistance = GetClearDistance(pivot, direction, distance);
-            if (allowedDistance >= distance - 0.01f)
+            if (allowedDistance >= minimumClearDistance)
                 return;
 
             Vector3 preferredDirection = direction;
             float bestDistance = allowedDistance;
             Vector3 bestDirection = direction;
 
-            for (float angle = avoidanceAngleStep; angle <= 180f; angle += avoidanceAngleStep)
+            for (float angle = avoidanceAngleStep; angle <= 180f && bestDistance < minimumClearDistance; angle += avoidanceAngleStep)
             {
                 Vector3 positive = Quaternion.AngleAxis(angle, Vector3.up) * preferredDirection;
                 float positiveDistance = GetClearDistance(pivot, positive, distance);
@@ -250,26 +243,38 @@ namespace GardenRun.Player
         private void OnDisable()
         {
             UnlockCursor();
-            RestoreHeadRenderers();
+            RestoreVisibility();
         }
 
-        private static Transform FindNamedChild(Transform root, string childName)
+        private void UpdateVisibility()
         {
-            if (root == null) return null;
-            if (root.name == childName) return root;
-            for (int i = 0; i < root.childCount; i++)
+            Transform pickup = _cargo && _cargo.childCount > 0 ? _cargo.GetChild(0) : null;
+            bool first = GardenRunSettings.FirstPerson;
+            if (first == _firstPerson && pickup == _lastPickup && (!first || _hidden.Count > 0)) return;
+            RestoreVisibility();
+            _firstPerson = first;
+            _lastPickup = pickup;
+            if (!first) return;
+            HideGeometry(target.Find("Visuals"));
+            HideGeometry(pickup);
+        }
+
+        private void HideGeometry(Transform root)
+        {
+            if (!root) return;
+            foreach (Renderer part in root.GetComponentsInChildren<Renderer>(true))
             {
-                Transform found = FindNamedChild(root.GetChild(i), childName);
-                if (found != null) return found;
+                if (!part.enabled) continue;
+                _hidden.Add(part, part.shadowCastingMode);
+                part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             }
-            return null;
         }
 
-        private void RestoreHeadRenderers()
+        private void RestoreVisibility()
         {
-            if (_headRenderers == null || _headRendererDefaults == null) return;
-            for (int i = 0; i < _headRenderers.Length; i++)
-                if (_headRenderers[i] != null) _headRenderers[i].enabled = _headRendererDefaults[i];
+            foreach (var entry in _hidden)
+                if (entry.Key) entry.Key.shadowCastingMode = entry.Value;
+            _hidden.Clear();
         }
 
         private void LockCursor()

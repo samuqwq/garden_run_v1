@@ -360,6 +360,9 @@ namespace GardenRun.UI
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Min(14, text.fontSize);
             text.raycastTarget = false;
             return text;
         }
